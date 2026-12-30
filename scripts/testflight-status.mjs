@@ -8,30 +8,30 @@ async function status(){
   async function call(path){
     const r=await fetch('https://api.appstoreconnect.apple.com/v1/'+path,{method:'GET',redirect:'error',headers:{Authorization:'Bearer '+jwt,'Content-Type':'application/json'}});
     const result=await r.json();
-    if(!r.ok)throw Error('Apple HTTP '+r.status+' '+result.errors?.[0]?.code);
+    if(!r.ok)throw new Error('Apple HTTP '+r.status+' '+result.errors?.[0]?.code);
     return result.data;
   }
   const bundle='dev.ketanrajpal.personal';
   const [app]=await call('apps?filter[bundleId]='+bundle);
-  if(app?.attributes?.bundleId!==bundle)throw Error('Bundle unavailable');
+  if(app?.attributes?.bundleId!==bundle)throw new Error('Bundle unavailable');
   // An uploaded package can be visible here before a build is available.
-  const uploads=await call('apps/'+app.id+'/buildUploads?sort=-uploadedDate&limit=3')
-    .catch(()=>call('apps/'+app.id+'/buildUploads?limit=50')).catch(()=>[]);
+  const uploads=await call('apps/'+encodeURIComponent(app.id)+'/buildUploads?sort=-uploadedDate&limit=3')
+    .catch(()=>call('apps/'+encodeURIComponent(app.id)+'/buildUploads?limit=50')).catch(()=>[]);
   for(const {attributes:a} of uploads.sort((x,y)=>(Date.parse(y.attributes.uploadedDate)||0)-(Date.parse(x.attributes.uploadedDate)||0)).slice(0,3)){
     console.log('Package status',JSON.stringify({version:a.cfBundleVersion,date:a.uploadedDate,state:a.state?.state??(typeof a.state==='string'?a.state:undefined),codes:a.state?.errors?.map(e=>e.code)}));
   }
-  const builds=await call('builds?filter[app]='+app.id+'&sort=-uploadedDate&limit=3');
+  const builds=await call('builds?filter[app]='+encodeURIComponent(app.id)+'&sort=-uploadedDate&limit=3');
 
   for(const build of builds){
     const {version,processingState,expired,uploadedDate,minOsVersion,usesNonExemptEncryption}=build.attributes;
-    const detail=await call('builds/'+build.id+'/buildBetaDetail').catch(()=>null);
+    const detail=await call('builds/'+encodeURIComponent(build.id)+'/buildBetaDetail').catch(()=>null);
     console.log('Build status',JSON.stringify({version,processingState,expired,uploadedDate,minOsVersion,usesNonExemptEncryption,internal:detail?.attributes.internalBuildState}));
   }
   const groups=await call('betaGroups?filter[app]='+app.id);
   for(const group of groups.filter(g=>g.attributes.isInternalGroup)){
-    const assigned=await call('betaGroups/'+group.id+'/relationships/builds?limit=200').catch(()=>null);
-    const testers=await call('betaGroups/'+group.id+'/relationships/betaTesters?limit=200').catch(()=>null);
+    const assigned=await call('betaGroups/'+encodeURIComponent(group.id)+'/relationships/builds?limit=200').catch(()=>null);
+    const testers=await call('betaGroups/'+encodeURIComponent(group.id)+'/relationships/betaTesters?limit=200').catch(()=>null);
     console.log('Internal group',JSON.stringify({auto:group.attributes.hasAccessToAllBuilds,testers:testers?.length,versions:assigned?.length!=null?builds.filter(b=>assigned.some(a=>a.id===b.id)).map(b=>b.attributes.version):null}));
   }
 }
-status().catch(e=>{console.error(e.message.startsWith('Apple HTTP')?e.message:'Could not read TestFlight status');process.exitCode=1});
+try { await status(); } catch { console.error('Could not read TestFlight status'); process.exitCode=1; }
