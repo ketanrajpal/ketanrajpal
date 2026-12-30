@@ -1,10 +1,10 @@
 # Nx workspace
 
-The Next.js portfolio remains at the repository root so the existing Vercel project can keep its root directory, Next.js build command and Sanity settings. Use Node 24. Native builds need Xcode 27.
+The Next.js portfolio lives in apps/portfolio. The official @nx/next plugin infers build, dev and start. Vercel runs npm run build at the workspace root and reads apps/portfolio/.next. Keep Sanity settings in the existing Vercel project. Use Node 24. Native builds need Xcode 27.
 
 | Nx project | Directory | Purpose |
 | --- | --- | --- |
-| portfolio | . | Next.js and Sanity |
+| portfolio | apps/portfolio | Next.js and Sanity |
 | apple | apps/apple | Shared iPhone, iPad and Mac target |
 | api | apps/api | Native-only gateway, deployed separately |
 | sync | apps/sync | Daily recording archive and SQLite index |

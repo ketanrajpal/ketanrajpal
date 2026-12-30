@@ -1,0 +1,11 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "portfolio",
+  "projectType": "application",
+  "sourceRoot": "apps/portfolio/src",
+  "targets": {
+    "check": {"command":"cd apps/portfolio && next typegen && tsc --noEmit","cache":false},
+    "lint": {"command":"cd apps/portfolio && eslint .","cache":true},
+    "build":{"cache":false}
+  }
+}
