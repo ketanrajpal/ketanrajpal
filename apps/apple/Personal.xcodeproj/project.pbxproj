@@ -1,0 +1,28 @@
+// !$*UTF8*$!
+{ archiveVersion = 1; classes = {}; objectVersion = 56; objects = {
+000000000000000000000030 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workspace.swift; sourceTree = "<group>"; };
+000000000000000000000031 = { isa = PBXBuildFile; fileRef = 000000000000000000000030; };
+000000000000000000000001 = { isa = PBXProject; buildConfigurationList = 00000000000000000000000A; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en,Base); mainGroup = 000000000000000000000002; productRefGroup = 000000000000000000000004; targets = (000000000000000000000005); projectDirPath = ""; projectRoot = ""; };
+000000000000000000000002 = { isa = PBXGroup; children = (000000000000000000000003,000000000000000000000004); sourceTree = "<group>"; };
+000000000000000000000003 = { isa = PBXGroup; children = (000000000000000000000014,000000000000000000000015,000000000000000000000016,000000000000000000000017,000000000000000000000030); path = Personal; sourceTree = "<group>"; };
+000000000000000000000004 = { isa = PBXGroup; children = (000000000000000000000006); name = Products; sourceTree = "<group>"; };
+000000000000000000000005 = { isa = PBXNativeTarget; buildConfigurationList = 00000000000000000000000B; buildPhases = (000000000000000000000007,000000000000000000000008,000000000000000000000009); buildRules = (); dependencies = (); name = Personal; productName = Personal; productReference = 000000000000000000000006; productType = "com.apple.product-type.application"; };
+000000000000000000000006 = { isa = PBXFileReference; explicitFileType = wrapper.application; path = Personal.app; sourceTree = BUILT_PRODUCTS_DIR; };
+000000000000000000000007 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000001E,00000000000000000000001F,000000000000000000000020,000000000000000000000031); runOnlyForDeploymentPostprocessing = 0; };
+000000000000000000000008 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+000000000000000000000009 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000021); runOnlyForDeploymentPostprocessing = 0; };
+00000000000000000000000A = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000064,000000000000000000000065); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+000000000000000000000064 = { isa = XCBuildConfiguration; name = Debug; buildSettings = { SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 26.0; CLANG_ENABLE_MODULES = YES; SWIFT_VERSION = 5.0; }; };
+000000000000000000000065 = { isa = XCBuildConfiguration; name = Release; buildSettings = { SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 26.0; CLANG_ENABLE_MODULES = YES; SWIFT_VERSION = 5.0; }; };
+00000000000000000000000B = { isa = XCConfigurationList; buildConfigurations = (00000000000000000000006E,00000000000000000000006F); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+00000000000000000000006E = { isa = XCBuildConfiguration; name = Debug; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = dev.ketanrajpal.personal; PRODUCT_NAME = Personal; TARGETED_DEVICE_FAMILY = "1,2"; CODE_SIGN_STYLE = Automatic; CODE_SIGN_ENTITLEMENTS = Personal.entitlements; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = Info.plist; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; MARKETING_VERSION = 1.0; CURRENT_PROJECT_VERSION = 1; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx"; MACOSX_DEPLOYMENT_TARGET = 26.0; "INFOPLIST_FILE[sdk=macosx*]" = MacInfo.plist; "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Mac.entitlements; "ENABLE_APP_SANDBOX[sdk=macosx*]" = YES; "ENABLE_OUTGOING_NETWORK_CONNECTIONS[sdk=macosx*]" = YES; }; };
+00000000000000000000006F = { isa = XCBuildConfiguration; name = Release; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = dev.ketanrajpal.personal; PRODUCT_NAME = Personal; TARGETED_DEVICE_FAMILY = "1,2"; CODE_SIGN_STYLE = Automatic; CODE_SIGN_ENTITLEMENTS = Personal.entitlements; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = Info.plist; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; MARKETING_VERSION = 1.0; CURRENT_PROJECT_VERSION = 1; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx"; MACOSX_DEPLOYMENT_TARGET = 26.0; "INFOPLIST_FILE[sdk=macosx*]" = MacInfo.plist; "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Mac.entitlements; "ENABLE_APP_SANDBOX[sdk=macosx*]" = YES; "ENABLE_OUTGOING_NETWORK_CONNECTIONS[sdk=macosx*]" = YES; }; };
+000000000000000000000014 = { isa = PBXFileReference; path = Personal.swift; sourceTree = "<group>"; lastKnownFileType = sourcecode.swift; };
+00000000000000000000001E = { isa = PBXBuildFile; fileRef = 000000000000000000000014; };
+000000000000000000000015 = { isa = PBXFileReference; path = Library.swift; sourceTree = "<group>"; lastKnownFileType = sourcecode.swift; };
+00000000000000000000001F = { isa = PBXBuildFile; fileRef = 000000000000000000000015; };
+000000000000000000000016 = { isa = PBXFileReference; path = Intelligence.swift; sourceTree = "<group>"; lastKnownFileType = sourcecode.swift; };
+000000000000000000000020 = { isa = PBXBuildFile; fileRef = 000000000000000000000016; };
+000000000000000000000017 = { isa = PBXFileReference; path = Assets.xcassets; sourceTree = "<group>"; lastKnownFileType = folder.assetcatalog; };
+000000000000000000000021 = { isa = PBXBuildFile; fileRef = 000000000000000000000017; };
+}; rootObject = 000000000000000000000001; }

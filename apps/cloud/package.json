@@ -1,0 +1,1 @@
+{"name":"personal-cloud","type":"module","private":true,"dependencies":{"@prisma/adapter-d1":"7.10.1","@prisma/client":"7.10.1"},"devDependencies":{"prisma":"7.10.1","wrangler":"4.177.0"}}

@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client"
+  output = "../generated/client"
+  runtime = "workerd"
+  moduleFormat = "esm"
+}
+datasource db {
+  provider = "sqlite"
+}
+
+model Conversation {
+  id String @id
+  title String
+  recorded String
+  duration Float
+  audioPath String
+  summary String
+  segmentsJson String
+  suggestionsJson String?
+  sourceStamp String
+  @@index([recorded])
+}
+
+model AgendaTask {
+  id String @id
+  title String
+  description String
+  status String
+  source String?
+  createdAt String?
+  completedAt String?
+  position Int
+}
+
+model Speaker {
+  conversationId String
+  label String
+  name String
+  @@id([conversationId,label])
+}
+
+model ImportState {
+  id String @id
+  digest String
+  verifiedAt String
+}

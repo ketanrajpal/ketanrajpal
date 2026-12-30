@@ -1,0 +1,69 @@
+name: Pocket to Dropbox
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+    inputs:
+      index_only:
+        description: Rebuild search index from Dropbox without syncing audio
+        type: boolean
+        default: false
+      rename_only:
+        description: 'Rename existing Dropbox folders only, without syncing recordings'
+        type: boolean
+        default: false
+      one_recording:
+        description: 'Test with one recording only (first available if no ID provided)'
+        type: boolean
+        default: true
+      force:
+        description: 'Recheck and re-export recordings even if unchanged (use sparingly)'
+        type: boolean
+        default: false
+      recording_id:
+        description: 'Optional: sync only this Pocket recording ID'
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: pocket-to-dropbox
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.repository_id == '360978685' && github.ref == 'refs/heads/master' && vars.SYNC_ENABLED == 'true' && (github.event_name == 'schedule' || (github.actor == github.repository_owner && github.triggering_actor == github.repository_owner))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Run tests
+        id: tests
+        run: node --test test/sync.test.mjs test/library.test.mjs
+      - name: Sync Pocket recordings
+        if: inputs.index_only != true
+        env:
+          POCKET_API_KEY: ${{ secrets.POCKET_API_KEY }}
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+          DROPBOX_ROOT: ${{ vars.DROPBOX_ROOT || '/Pocket Recordings' }}
+          MAX_RUN_MINUTES: '25'
+          RENAME_ONLY: ${{ inputs.rename_only || 'false' }}
+          ONE_RECORDING: ${{ github.event_name == 'workflow_dispatch' && inputs.one_recording && 'true' || 'false' }}
+          FORCE: ${{ inputs.force || 'false' }}
+          RECORDING_ID: ${{ inputs.recording_id || '' }}
+        run: npm run sync
+      - name: Update SQLite library
+        if: always() && !cancelled() && steps.tests.outcome == 'success'
+        env:
+          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+          DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
+          DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
+          DROPBOX_ROOT: ${{ vars.DROPBOX_ROOT || '/Pocket Recordings' }}
+        run: node apps/sync/library.mjs

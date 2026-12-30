@@ -1,0 +1,22 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {project,stage} from './import.mjs';
+test('legacy tasks, speakers, timestamps, duplicate imports and conflicts',async t=>{
+  const sql=new DatabaseSync(':memory:');
+  t.after(()=>sql.close());
+  sql.exec(readFileSync(new URL('./migrations/0001.sql',import.meta.url),'utf8'));
+  sql.exec("CREATE TABLE records AS SELECT 'abc' id,'Title' title,'2026' recorded,60 duration,'path' audio,'Summary' summary,'[]' segments,'v' stamp");
+  const data=project(sql,{tasks:[{id:'a',text:'Call',done:true}]},{names:{abc:{one:'Sam'}}});
+  const query=(s,p=[])=>sql.prepare(s).all(...p);
+  await stage(data,query);
+  await stage(data,query);
+  assert.equal(query('SELECT * FROM AgendaTask')[0].status,'Completed');
+  assert.equal(query('SELECT * FROM Speaker')[0].name,'Sam');
+  assert.equal(query('SELECT * FROM Conversation').length,1);
+  sql.exec("UPDATE Conversation SET title='changed'");
+  await assert.rejects(stage(data,query),/Content mismatch/);
+  data.AgendaTask=[];
+  await assert.rejects(stage(data,query),/another snapshot/);
+});

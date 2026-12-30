@@ -1,0 +1,19 @@
+# Nx workspace
+
+The Next.js portfolio remains at the repository root so the existing Vercel project can keep its root directory, Next.js build command and Sanity settings. Use Node 24. Native builds need Xcode 27.
+
+| Nx project | Directory | Purpose |
+| --- | --- | --- |
+| portfolio | . | Next.js and Sanity |
+| apple | apps/apple | Shared iPhone, iPad and Mac target |
+| api | apps/api | Native-only gateway, deployed separately |
+| sync | apps/sync | Daily recording archive and SQLite index |
+| cloud | apps/cloud | Prisma models and isolated D1 staging tools |
+
+Run `npm ci` followed by `npm run bootstrap` for development. Run `npx nx show projects`, `npm test` and `npx nx run-many -t check`. The site still builds with `npm run build`. Use `npx nx run apple:ios` and `npx nx run apple:mac` for unsigned Xcode checks.
+
+The portal and archive use separate credentials. Keep owner settings, API keys, personal records, SQLite files, certificates, logs and environment files out of Git. Configure PERSONAL_OWNER_SHA256 in the native gateway's environment before deploying it. Do not place private credentials in the portfolio's Next.js environment.
+
+The new scheduled workflow requires SYNC_ENABLED=true and its own GitHub Actions secrets. Keep the existing writer active until a verified switch. Never run two scheduled archive writers. Use only manual Apple distribution workflows on the protected default branch with the owner's signing configuration.
+
+Cloud staging uses a separate database and an internal Worker with public routes disabled. The migration reads from the archive and verifies the imported rows, leaving the live application untouched. Do not use the staging database as a production writer.

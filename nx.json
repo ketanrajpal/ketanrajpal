@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "neverConnectToCloud": true,
+  "workspaceLayout": {
+    "appsDir": "apps",
+    "libsDir": "libs"
+  },
+  "namedInputs": {
+    "default": [
+      "{projectRoot}/**/*",
+      "{workspaceRoot}/package-lock.json",
+      "{workspaceRoot}/nx.json",
+      {
+        "runtime": "node -v"
+      },
+      "!{projectRoot}/node_modules/**/*"
+    ]
+  },
+  "targetDefaults": {
+    "test": {
+      "cache": true
+    },
+    "check": {
+      "cache": true
+    }
+  }
+}

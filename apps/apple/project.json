@@ -1,0 +1,18 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "apple",
+  "projectType": "application",
+  "targets": {
+    "ios": {
+      "command": "xcodebuild -project apps/apple/Personal.xcodeproj -scheme Personal -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build",
+      "cache": false
+    },
+    "mac": {
+      "command": "xcodebuild -project apps/apple/Personal.xcodeproj -scheme Personal -configuration Debug -sdk macosx -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build",
+      "cache": false
+    }
+  },
+  "implicitDependencies": [
+    "api"
+  ]
+}

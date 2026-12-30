@@ -1,0 +1,26 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "sync",
+  "projectType": "application",
+  "targets": {
+    "test": {
+      "command": "node --test test/library.test.mjs test/sync.test.mjs",
+      "inputs": [
+        "default",
+        "{workspaceRoot}/test/sync.test.mjs",
+        "{workspaceRoot}/test/library.test.mjs"
+      ]
+    },
+    "check": {
+      "command": "node --check apps/sync/index.mjs && node --check apps/sync/library.mjs"
+    },
+    "sync": {
+      "command": "node apps/sync/index.mjs",
+      "cache": false
+    },
+    "index": {
+      "command": "node apps/sync/library.mjs",
+      "cache": false
+    }
+  }
+}

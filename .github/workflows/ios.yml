@@ -1,0 +1,18 @@
+name: Check Personal iOS
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: ios-build
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Compile unsigned iPhone app
+        run: |
+          set -o pipefail
+          xcodebuild -project apps/apple/Personal.xcodeproj -scheme Personal -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tee "$RUNNER_TEMP/build.log" | grep -E 'warning:|error:|BUILD (SUCCEEDED|FAILED)'

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "api",
+  "projectType": "application",
+  "targets": {
+    "test": {
+      "command": "node --test apps/api/check.mjs"
+    },
+    "check": {
+      "command": "node --check apps/api/api/apple.js"
+    }
+  }
+}

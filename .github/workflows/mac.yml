@@ -1,0 +1,69 @@
+name: Personal Mac TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        type: boolean
+        description: Sign and upload to App Store Connect for internal TestFlight testing
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: personal-mac-testflight
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.repository_id == '360978685' && github.ref == 'refs/heads/master' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Archive native macOS app
+        run: |
+          set -euo pipefail
+          xcodebuild archive -project apps/apple/Personal.xcodeproj -scheme Personal -configuration Release \
+            -sdk macosx -destination 'generic/platform=macOS' -archivePath "$RUNNER_TEMP/Personal.xcarchive" \
+            CURRENT_PROJECT_VERSION="100.$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" DEBUG_INFORMATION_FORMAT=dwarf-with-dsym CODE_SIGNING_ALLOWED=NO -quiet
+          info="$RUNNER_TEMP/Personal.xcarchive/Products/Applications/Personal.app/Contents/Info.plist"
+          plutil -lint "$info"
+          [[ "$(plutil -extract DTSDKName raw "$info")" == macosx* ]]
+      - name: Sign and upload for internal testing
+        if: inputs.upload
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$TEAM" =~ ^[A-Z0-9]{10}$ && "$KEY_ID" =~ ^[A-Z0-9]{10}$ && "$ISSUER" =~ ^[a-fA-F0-9-]{36}$ && -n "$KEY" ]] || { echo "Check the four Apple signing secrets."; exit 1; }
+          keyfile="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
+          trap 'rm -f "$keyfile"' EXIT
+          printf '%s\n' "$KEY" > "$keyfile"
+          unset KEY
+          chmod 600 "$keyfile"
+          # Keep the API key private while allowing installed app resources to be read.
+          umask 022
+          app="$RUNNER_TEMP/Personal.xcarchive/Products/Applications/Personal.app"
+          chmod -R a+rX "$app"
+          test -d "$RUNNER_TEMP/Personal.xcarchive/dSYMs/Personal.app.dSYM"
+          ent="$RUNNER_TEMP/archive-entitlements.plist"
+          cp apps/apple/Mac.entitlements "$ent"
+          /usr/libexec/PlistBuddy -c "Add :com.apple.application-identifier string $TEAM.dev.ketanrajpal.personal" "$ent"
+          /usr/libexec/PlistBuddy -c "Add :com.apple.developer.team-identifier string $TEAM" "$ent"
+          # Provide Xcode with the target entitlements for cloud distribution signing.
+          codesign --force --sign - --entitlements "$ent" --generate-entitlement-der "$app"
+          options="$RUNNER_TEMP/ExportOptions.plist"
+          plutil -create xml1 "$options"
+          plutil -insert method -string app-store-connect "$options"
+          plutil -insert destination -string upload "$options"
+          plutil -insert teamID -string "$TEAM" "$options"
+          plutil -insert signingStyle -string automatic "$options"
+          plutil -insert testFlightInternalTestingOnly -bool YES "$options"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Personal.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export" -exportOptionsPlist "$options" \
+            -allowProvisioningUpdates -authenticationKeyPath "$keyfile" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
