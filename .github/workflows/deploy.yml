@@ -1,0 +1,39 @@
+name: Deploy Personal
+on:
+  workflow_dispatch:
+    inputs:
+      validate_only:
+        description: 'Check app files without publishing'
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: pocket-library-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.repository_id == '360978685' && github.ref == 'refs/heads/master' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate native API
+        run: |
+          npm ci --prefix apps/api --ignore-scripts
+          node --test apps/api/check.mjs
+          node scripts/deploy.mjs --check
+      - name: Publish and verify production
+        if: inputs.validate_only != true
+        env:
+          PERSONAL_API_PROJECT_ID: ${{ secrets.PERSONAL_API_PROJECT_ID }}
+          PERSONAL_API_TEAM_ID: ${{ secrets.PERSONAL_API_TEAM_ID }}
+          PERSONAL_OWNER_SHA256: ${{ secrets.PERSONAL_OWNER_SHA256 }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node scripts/deploy.mjs

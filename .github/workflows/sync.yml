@@ -31,7 +31,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
-    if: github.repository_id == '360978685' && github.ref == 'refs/heads/master' && vars.SYNC_ENABLED == 'true' && (github.event_name == 'schedule' || (github.actor == github.repository_owner && github.triggering_actor == github.repository_owner))
+    if: github.repository_id == '360978685' && github.ref == 'refs/heads/master' && vars.SYNC_ENABLED != 'false' && (github.event_name == 'schedule' || (github.actor == github.repository_owner && github.triggering_actor == github.repository_owner))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -52,7 +52,7 @@ jobs:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
-          DROPBOX_ROOT: ${{ vars.DROPBOX_ROOT || '/Pocket Recordings' }}
+          DROPBOX_ROOT: '/Pocket Recordings'
           MAX_RUN_MINUTES: '25'
           RENAME_ONLY: ${{ inputs.rename_only || 'false' }}
           ONE_RECORDING: ${{ github.event_name == 'workflow_dispatch' && inputs.one_recording && 'true' || 'false' }}
@@ -65,5 +65,5 @@ jobs:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
-          DROPBOX_ROOT: ${{ vars.DROPBOX_ROOT || '/Pocket Recordings' }}
+          DROPBOX_ROOT: '/Pocket Recordings'
         run: node apps/sync/library.mjs

@@ -23,5 +23,13 @@
     "check": {
       "cache": true
     }
-  }
+  },
+  "plugins": [
+    {
+      "plugin": "@nx/next/plugin",
+      "include": [
+        "apps/portfolio/**/*"
+      ]
+    }
+  ]
 }
