@@ -58,7 +58,7 @@ jobs:
           ONE_RECORDING: ${{ github.event_name == 'workflow_dispatch' && inputs.one_recording && 'true' || 'false' }}
           FORCE: ${{ inputs.force || 'false' }}
           RECORDING_ID: ${{ inputs.recording_id || '' }}
-        run: npm run sync
+        run: node apps/sync/index.mjs
       - name: Update SQLite library
         if: always() && !cancelled() && steps.tests.outcome == 'success'
         env:
