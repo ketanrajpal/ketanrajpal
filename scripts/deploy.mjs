@@ -39,7 +39,7 @@ export async function deploy(files,token,send=fetch,wait=sleep){
     const url=new URL('https://api.vercel.com');
     url.pathname=path;
     url.searchParams.set('teamId',team);
-    const res=await send(url.href,{
+    const res=await send(url,{
       method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
       body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(60000)
     });
