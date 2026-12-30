@@ -6,7 +6,11 @@ async function status(){
   const head=encode({alg:'ES256',kid:env.KEY_ID,typ:'JWT'})+'.'+encode({iss:env.ISSUER,iat:now,exp:now+300,aud:'appstoreconnect-v1'});
   const jwt=head+'.'+sign('sha256',Buffer.from(head),{key:env.KEY,dsaEncoding:'ieee-p1363'}).toString('base64url');
   async function call(path){
-    const r=await fetch('https://api.appstoreconnect.apple.com/v1/'+path,{method:'GET',redirect:'error',headers:{Authorization:'Bearer '+jwt,'Content-Type':'application/json'}});
+    const url=new URL('https://api.appstoreconnect.apple.com');
+    const [route,query='']=path.split('?');
+    url.pathname='/v1/'+route;
+    url.search=query;
+    const r=await fetch(url,{method:'GET',redirect:'error',headers:{Authorization:'Bearer '+jwt,'Content-Type':'application/json'}});
     const result=await r.json();
     if(!r.ok)throw new Error('Apple HTTP '+r.status+' '+result.errors?.[0]?.code);
     return result.data;

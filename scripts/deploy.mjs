@@ -36,7 +36,10 @@ export async function deploy(files,token,send=fetch,wait=sleep){
   apiFile.data=Buffer.from(source.replace('process.env.PERSONAL_OWNER_SHA256',JSON.stringify(owner))).toString('base64');
   if(!token)throw new Error('Add VERCEL_TOKEN in GitHub repository Actions secrets, then run Deploy Pocket Library again.');
   async function api(path,body){
-    const res=await send('https://api.vercel.com'+path+'?teamId='+encodeURIComponent(team),{
+    const url=new URL('https://api.vercel.com');
+    url.pathname=path;
+    url.searchParams.set('teamId',team);
+    const res=await send(url.href,{
       method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
       body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(60000)
     });
