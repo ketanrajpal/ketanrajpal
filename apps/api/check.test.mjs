@@ -382,3 +382,9 @@ function mockResponse(sent) {
     },
   });
 }
+test("configured archive roots accept trailing slashes", () => {
+  vi.stubEnv("DROPBOX_ROOT", "/Archive///");
+  const path = "/Archive/Undated/Test/recording.wav";
+  assert.equal(storageRequest("play", { path })[1].path, path);
+  delete process.env.DROPBOX_ROOT;
+});

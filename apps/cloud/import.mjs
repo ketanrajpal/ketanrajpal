@@ -182,10 +182,16 @@ async function prepareDatabase(account, token) {
     );
   return target;
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  main().catch(() => {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  try {
+    await main();
+  } catch {
     console.error(
       "Staging stopped. Check permissions, input limits and snapshot consistency.",
     );
     process.exitCode = 1;
-  });
+  }
+}

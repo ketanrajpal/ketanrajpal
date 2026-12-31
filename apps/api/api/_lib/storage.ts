@@ -81,9 +81,10 @@ export function mergeLegacy(current: Task[], previous: Task[]) {
   });
 }
 function audio(body: unknown): Command {
-  const root =
-    (process.env.DROPBOX_ROOT || "/Pocket Recordings").replace(/\/+$/, "") +
-    "/";
+  const folder = process.env.DROPBOX_ROOT || "/Pocket Recordings";
+  let end = folder.length;
+  while (folder[end - 1] === "/") end--;
+  const root = folder.slice(0, end) + "/";
   const { path } = z
     .object({
       path: z

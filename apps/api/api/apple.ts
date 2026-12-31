@@ -21,7 +21,7 @@ type Reply = ServerResponse & {
   status(code: number): Reply;
   json(data: unknown): void;
 };
-const allowed = [
+const allowed = new Set([
   "index",
   "play",
   "agenda",
@@ -29,7 +29,7 @@ const allowed = [
   "meta",
   "speakers",
   "renameSpeakers",
-];
+]);
 function deny(res: Reply, status: number) {
   res.status(status).json({ error: "Access unavailable" });
 }
@@ -93,7 +93,7 @@ async function execute(
 }
 async function dispatch(op: string, body: unknown, res: Reply) {
   if (op === "session") return res.json({ ok: true });
-  if (!allowed.includes(op)) return deny(res, 403);
+  if (!allowed.has(op)) return deny(res, 403);
   let command: Command;
   try {
     command = storageRequest(op, body);
