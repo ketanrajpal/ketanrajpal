@@ -1,9 +1,20 @@
 {
   "name": "cloud",
   "projectType": "application",
-  "implicitDependencies": ["sync"],
+  "implicitDependencies": [
+    "sync"
+  ],
   "targets": {
-    "test": {"command":"node --test apps/cloud/check.test.mjs","inputs":["default","^default"]},
-    "check": {"command":"cd apps/cloud && npx --no-install prisma validate && npx --no-install prisma generate && npx --no-install wrangler deploy --dry-run --outdir dist","cache":false}
+    "test": {
+      "command": "npm test --prefix apps/cloud",
+      "inputs": [
+        "default",
+        "^default"
+      ]
+    },
+    "check": {
+      "command": "cd apps/cloud && npx --no-install prisma validate && npx --no-install prisma generate && npx --no-install wrangler deploy --dry-run --outdir dist",
+      "cache": false
+    }
   }
 }

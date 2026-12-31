@@ -1,1 +1,18 @@
-{"private":true,"type":"module","dependencies":{"jose":"6.3.1"}}
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "jose": "6.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@vitest/coverage-v8": "^4.1.12",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "node lengths.mjs && vitest run --coverage"
+  }
+}

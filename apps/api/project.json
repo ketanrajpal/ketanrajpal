@@ -4,10 +4,16 @@
   "projectType": "application",
   "targets": {
     "test": {
-      "command": "node --test apps/api/check.mjs"
+      "command": "npm test --prefix apps/api"
     },
     "check": {
-      "command": "node --check apps/api/api/apple.js"
+      "command": "npm run build --prefix apps/api"
+    },
+    "build": {
+      "command": "npm run build --prefix apps/api",
+      "outputs": [
+        "{projectRoot}/dist"
+      ]
     }
   }
 }
