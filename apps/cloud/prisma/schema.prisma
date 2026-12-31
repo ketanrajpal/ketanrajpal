@@ -44,3 +44,8 @@ model ImportState {
   digest String
   verifiedAt String
 }
+
+generator importer {
+  provider = "prisma-client-js"
+  output = "../generated/importer"
+}

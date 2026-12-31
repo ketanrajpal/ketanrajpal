@@ -23,8 +23,7 @@ jobs:
       - name: Check migration locally
         run: |
           npm ci --ignore-scripts
-          node --test check.test.mjs
-          npx --no-install prisma generate
+          npm test
           npx --no-install wrangler deploy --dry-run --outdir dist
       - name: Populate and verify isolated D1
         env:

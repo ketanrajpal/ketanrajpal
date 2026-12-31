@@ -27,7 +27,8 @@ jobs:
       - name: Validate native API
         run: |
           npm ci --prefix apps/api --ignore-scripts
-          node --test apps/api/check.mjs
+          npm run build --prefix apps/api
+          npm test --prefix apps/api
           node scripts/deploy.mjs --check
       - name: Publish and verify production
         if: inputs.validate_only != true
